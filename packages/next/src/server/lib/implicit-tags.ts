@@ -1,7 +1,7 @@
 import { NEXT_CACHE_IMPLICIT_TAG_ID } from '../../lib/constants'
 import type { OpaqueFallbackRouteParams } from '../request/fallback-params'
 import { getCacheHandlerEntries } from '../use-cache/handlers'
-import { encodeHeaderSafe } from './encode-header-safe'
+import { encodeImplicitTagPath } from './encode-header-safe'
 import { createLazyResult, type LazyResult } from './lazy-result'
 
 export interface ImplicitTags {
@@ -88,20 +88,16 @@ export function getImplicitTagsSync(
 ): ImplicitTags {
   const tags = new Set<string>()
 
-  // Add the derived tags from the page. Encode each tag so a non-ASCII
-  // pathname doesn't trip header validation when written to
-  // `x-next-cache-tags`. Idempotent on already-ASCII input.
+  // Encode each path before writing it to x-next-cache-tags.
   const derivedTags = precomputedDerivedTags ?? getDerivedTags(page)
-  for (let tag of derivedTags) {
-    tag = encodeHeaderSafe(`${NEXT_CACHE_IMPLICIT_TAG_ID}${tag}`)
-    tags.add(tag)
+  for (const tag of derivedTags) {
+    tags.add(`${NEXT_CACHE_IMPLICIT_TAG_ID}${encodeImplicitTagPath(tag)}`)
   }
 
   // Add the tags from the pathname. If the route has unknown params, we don't
   // want to add the pathname as a tag, as it will be invalid.
   if (pathname && (!fallbackRouteParams || fallbackRouteParams.size === 0)) {
-    const tag = encodeHeaderSafe(`${NEXT_CACHE_IMPLICIT_TAG_ID}${pathname}`)
-    tags.add(tag)
+    tags.add(`${NEXT_CACHE_IMPLICIT_TAG_ID}${encodeImplicitTagPath(pathname)}`)
   }
 
   if (tags.has(`${NEXT_CACHE_IMPLICIT_TAG_ID}/`)) {

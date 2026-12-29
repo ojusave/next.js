@@ -1231,6 +1231,33 @@ export function registerTagRevalidationTests({
   next,
   isNextStart,
 }: AppStaticContext) {
+  if (isNextStart) {
+    it('revalidates only the requested path when a slug contains a comma', async () => {
+      const path = '/force-static/red,blue'
+      const sibling = '/force-static/red'
+      const read = async (url: string) =>
+        (await next.render$(url))('#now').text()
+      const before = await read(path)
+      const other = await read(sibling)
+
+      expect(before).toBeTruthy()
+      expect(other).toBeTruthy()
+      expect(await read(path)).toBe(before)
+
+      const res = await next.fetch(
+        `/api/revalidate-path-node?path=${encodeURIComponent(path)}`
+      )
+      expect((await res.json()).revalidated).toBe(true)
+
+      await retry(async () => {
+        const after = await read(path)
+        expect(after).toBeTruthy()
+        expect(after).not.toBe(before)
+      })
+      expect(await read(sibling)).toBe(other)
+    })
+  }
+
   it.each([
     {
       type: 'edge route handler',

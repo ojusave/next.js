@@ -13,7 +13,10 @@ import {
   ActionDidRevalidateStaticAndDynamic as ActionDidRevalidate,
 } from '../../../shared/lib/action-revalidation-kind'
 import { removeTrailingSlash } from '../../../shared/lib/router/utils/remove-trailing-slash'
-import { encodeHeaderSafe } from '../../lib/encode-header-safe'
+import {
+  encodeHeaderSafe,
+  encodeImplicitTagPath,
+} from '../../lib/encode-header-safe'
 import {
   createRevalidateDuringRenderError,
   createRevalidateInBuildTimeGeneratorError,
@@ -126,7 +129,7 @@ export function revalidatePath(originalPath: string, type?: 'layout' | 'page') {
     return
   }
 
-  let normalizedPath = `${NEXT_CACHE_IMPLICIT_TAG_ID}${encodeHeaderSafe(removeTrailingSlash(originalPath))}`
+  let normalizedPath = `${NEXT_CACHE_IMPLICIT_TAG_ID}${encodeImplicitTagPath(removeTrailingSlash(originalPath))}`
 
   if (type) {
     normalizedPath += `${normalizedPath.endsWith('/') ? '' : '/'}${type}`

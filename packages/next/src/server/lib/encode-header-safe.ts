@@ -34,3 +34,9 @@ export function encodeHeaderSafe(value: string): string {
     ? value.replace(OUT_OF_CLASS_RUN, (run) => encodeURIComponent(run))
     : value
 }
+
+// Implicit tags travel in a comma-separated header. Escape commas in each
+// path before joining the tags, and use the same spelling for revalidation.
+export function encodeImplicitTagPath(path: string): string {
+  return encodeHeaderSafe(path).replace(/,/g, '%2C')
+}
